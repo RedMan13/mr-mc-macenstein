@@ -15,7 +15,7 @@ module.exports = {
 
         if (message.channelId === user.get('last-channel')) return;
         user.set('last-channel', message.channelId);
-        if (message.guildId === user.get('last-guild')) return;
+        if (message.guildId !== user.get('last-guild')) return;
         user.set('last-guild', message.guildId);
 
         const oldHash = user.get('content-hash');
@@ -25,8 +25,8 @@ module.exports = {
 
         const fileHashes = user.get('file-hashes');
         const newHashes = [];
-        for (const attachment of message.attachments) {
-            const res = await new Promise(resolve => https.get(attachment.url, resolve).on('error', () => resolve));
+        for (const [_,attachment] of message.attachments) {
+            const res = await new Promise(resolve => https.get(attachment.proxyURL, resolve).on('error', () => resolve));
             if (!res) continue;
 
             const hasher = createHash('sha256');

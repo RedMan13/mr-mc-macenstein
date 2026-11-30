@@ -5,13 +5,13 @@ const { AttachmentBuilder } = require('discord.js');
 const { quad, expo, cubic, quint, sine, bounce, elastic } = require('../statics/tweens.js');
 
 const near = 10;
-const frustum = new DOMMatrix([
-    1,0,0,0,
-    0,1,0,0,
-    0,0,1,0,
-    0,0,-1 / near,1
-]);
 const frameRate = 30;
+const vineWidth = 800;
+const vineHeight = 450;
+const vineboom = new Array(87);
+for (let i = 0; i < vineboom.length; i++)
+    loadImage(path.resolve(__dirname, `../assets/vineboom/frame-${i}.png`))
+        .then(img => vineboom[i] = img);
 /** @type {{ [key: string]: { description: string, frameCount: number, generate(stage: number, image: import('../statics/canvas.js').Image, ctx: import('../statics/canvas.js').CanvasRenderingContext2D) } }} */
 const edits = {
     'rotate in': {
@@ -72,24 +72,30 @@ const edits = {
     },
     'turn style': {
         description: 'Slap that image onto a cube and spin it around like a turn style of birthday cards',
-        frameCount: 10,
+        frameCount: 100,
         generate(stage, image, ctx) {
             const matrix = new DOMMatrix()
-                .rotate(0, 45)
-                .multiply(frustum);
+                .rotate(0, 180 * stage);
             const points = [
-                matrix.transformPoint(new DOMPoint(0,0,1,1)),
-                matrix.transformPoint(new DOMPoint(image.width,0,1,1)),
-                matrix.transformPoint(new DOMPoint(image.width,image.height,1,1)),
-                matrix.transformPoint(new DOMPoint(0,image.height,1,1))
+                matrix.transformPoint(new DOMPoint(-image.width / 2,-image.height / 2,0,1)),
+                matrix.transformPoint(new DOMPoint( image.width / 2,-image.height / 2,0,1)),
+                matrix.transformPoint(new DOMPoint( image.width / 2, image.height / 2,0,1)),
+                matrix.transformPoint(new DOMPoint(-image.width / 2, image.height / 2,0,1))
             ];
 
             ctx.setTransform(
                 ctx.createProjection(
-                    points.flatMap(v => [v.x * v.w, v.y * v.w])
+                    points.flatMap(point => {
+                        const scale = Math.max(near / (point.z + 100), 1);
+                        return [
+                            ((image.width / 2) + (point.x * scale)) || 0,
+                            ((image.height / 2) + (point.y * scale)) || 0
+                        ];
+                    })
                 )
             );
             ctx.drawImage(image, 0,0);
+            
         }
     },
     'news letter': {
@@ -192,9 +198,12 @@ const edits = {
     },
     'vine boom': {
         description: 'DAMN BIRD!!!!!!',
-        frameCount: 10,
+        frameCount: vineboom.length,
         generate(stage, image, ctx) {
-            
+            const idx = Math.floor(stage * vineboom.length);
+            const scale = Math.max(image.width / vineWidth, image.height / vineHeight);
+            ctx.drawImage(image, 0,0);
+            ctx.drawImage(vineboom[idx], (image.width - (vineWidth * scale)) / 2, (image.height - (vineHeight * scale)) / 2, vineWidth * scale, vineHeight * scale);
         }
     },
     'spinning globe': {
