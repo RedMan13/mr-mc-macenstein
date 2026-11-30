@@ -85,8 +85,8 @@ globalThis.imports = {
             links.push(...message.attachments.map(attachment => attachment.proxyURL));
         if (links.length <= 0)
             links.push(
-                message.member?.avatarURL?.() ??
-                message.author.avatarURL() ??
+                message.member?.avatarURL?.({ extension: 'png' }) ??
+                message.author.avatarURL({ extension: 'png' }) ??
                 `https://cdn.discordapp.com/embed/avatars/${+message.author.id % 6}.png`
             );
 
