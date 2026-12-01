@@ -21,13 +21,12 @@ async function respondSanta(message, naughty = '', ...reason) {
     const embed = new EmbedBuilder()
         .setColor(color)
         .setTitle(`${message.author.username} is on the ${naughty} list!`)
-        .setDescription(reason.join('; '))
+        .setDescription(`${reason.join('; ')}\n-# ${message.url}`)
         .setAuthor({
             name: "Santa Claus",
             url: "https://godslayerakp.gay",
             iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
         })
-        .setFooter({ text: message.url });
     const reply = !webhook 
         ? await message.reply({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err))
         : await webhook.send({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err));
@@ -57,7 +56,7 @@ module.exports = {
             if (!channel) return console.error('the wishing channel is gone');
             message = await channel.messages.fetch(wish.message).catch(err => console.warn(err));
             if (!message) return console.error('the wish message is gone');
-            respondSanta(message, naughty.toLowerCase(), reason);
+            respondSanta(message, !reason ? 'neutral' : naughty.toLowerCase(), !reason ? naughty : reason);
             return;
         }
         if (!messageChannel.get('santaIsHere')) return;
@@ -71,7 +70,7 @@ module.exports = {
         if (!userWishes.has('history')) userWishes.set('history', []);
         const name = message.author.username
         const wish = `the users name is ${name}, they said \`${message.content}\`. The current conversation history is as follows: ${userWishes.get('history').map(message => `\n${name}: ${message.wish}\nSanta: ${message.naughty}; ${message.reason}`).join('\n')}`;
-        const response = await imports.ai.models.generateContent({
+        const response = {} ||  await imports.ai.models.generateContent({
             model: "gemini-2.5-flash",
             contents: wish,
             config: {
