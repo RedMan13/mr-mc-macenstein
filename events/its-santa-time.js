@@ -19,7 +19,7 @@ async function respondSanta(message, naughty = '', ...reason) {
         .setAuthor({
             name: "Santa Claus",
             url: "https://godslayerakp.gay",
-            iconURL: "https://www.google.com/imgres?q=santa&imgurl=https%3A%2F%2Fimg.magnific.com%2Ffree-vector%2Fcheerful-cartoon-santa-claus-greeting-christmas-celebration_1308-153957.jpg%3Fsemt%3Dais_hybrid%26w%3D740%26q%3D80&imgrefurl=https%3A%2F%2Fwww.magnific.com%2Ffree-photos-vectors%2Fsanta-claus&docid=p-fUFXhp4V_rxM&tbnid=257Lr_-XMbffEM&vet=12ahUKEwje6-zFr7GYAxW7DjQIHemQEi0QnPAOegUI6QIQAA..i&w=647&h=740&hcb=2&ved=2ahUKEwje6-zFr7GYAxW7DjQIHemQEi0QnPAOegUI6QIQAAg",
+            iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
         });
     const reply = !webhook 
         ? await message.reply({ embeds: [embed] }).catch(err => console.warn(err))
