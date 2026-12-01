@@ -1,4 +1,4 @@
-const { EmbedBuilder } = require('discord.js');
+const { EmbedBuilder, inlineCode } = require('discord.js');
 
 const maxMemory = 10;
 async function respondSanta(message, naughty = '', ...reason) {
@@ -12,18 +12,25 @@ async function respondSanta(message, naughty = '', ...reason) {
     message.react('📃');
     const webhook = await imports.client.fetchWebhook(messageChannel.get('webhookId'), messageChannel.get('webhookToken')).catch(err => console.warn(err));
 
+    let color = "#ff4747";
+    if (naughty.toLowerCase().includes('nice')) color = "#37ff37";
+    else if (naughty.toLowerCase().includes('ultra naughty')) color = "#750000";
+    else if (naughty.toLowerCase().includes('naughty')) color = "#ff4747";
+    else if (naughty.toLowerCase().includes('neutral')) color = "#ffce47";
+    
     const embed = new EmbedBuilder()
-        .setColor(naughty.toLowerCase().includes('nice') ? 0x00FF00 : 0xFF0000)
+        .setColor(color)
         .setTitle(`${message.author.username} is on the ${naughty} list!`)
-        .setDescription(`${reason.join('; ')} ${message.author}`)
+        .setDescription(reason.join('; '))
         .setAuthor({
             name: "Santa Claus",
             url: "https://godslayerakp.gay",
             iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
-        });
+        })
+        .setFooter({ text: message.url });
     const reply = !webhook 
-        ? await message.reply({ embeds: [embed] }).catch(err => console.warn(err))
-        : await webhook.send({ embeds: [embed] }).catch(err => console.warn(err));
+        ? await message.reply({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err))
+        : await webhook.send({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err));
     if (!reply) message.reply(`You are ${naughty} because ${reason.join('; ')}`.slice(0, 2000));
     return;
 }
