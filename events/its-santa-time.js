@@ -45,12 +45,12 @@ module.exports = {
             logsChannel.flush();
             const systemMessage = await dbs.channels.saintlets.messages.fetch(message.reference.messageId).catch(err => console.warn(err));
             if (systemMessage) systemMessage.react('✅');
-            const args = message.content.split('; ');
+            const [naughty, reason] = message.content.split(/;\s*/i);
             const channel = await imports.client.channels.fetch(wish.channel).catch(err => console.warn(err));
             if (!channel) return console.error('the wishing channel is gone');
             message = await channel.messages.fetch(wish.message).catch(err => console.warn(err));
             if (!message) return console.error('the wish message is gone');
-            respondSanta(message, ...args);
+            respondSanta(message, naughty.toLowerCase(), reason);
             return;
         }
         if (!messageChannel.get('santaIsHere')) return;
