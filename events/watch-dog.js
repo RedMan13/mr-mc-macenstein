@@ -42,10 +42,18 @@ module.exports = {
                     dbs.commands[command].enabled = (!bestId || bestId === dbs.id) && correctPlatform;
                 }
                 if (!wasMajor && dbs.major)
-                    dbs.database.clearAll();
+
+                if (wasMajor !== dbs.major) {
+                    if (dbs.major) {
+                        dbs.database.clearAll();
+                        console.log('This bot is handling events.');
+                        dbs.channels.console.send(`${dbs.alias} is now major`);
+                        return;
+                    }
+                    console.log('This bot will nolonger handle events.');
+                }
                 wasMajor = dbs.major;
-                if (dbs.major) console.log('This bot is handling events.');
-                else console.log('This bot will nolonger handle events.');
+
                 console.log('The following commands are enabled: ', Object.entries(dbs.commands).filter(([n, command]) => command.enabled).map(n => n[0]));
                 rated.splice(0, rated.length);
             }, 3000);

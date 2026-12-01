@@ -83,12 +83,14 @@ globalThis.imports = {
         const links = [];
         if (message.attachments?.size > 0) 
             links.push(...message.attachments.map(attachment => attachment.proxyURL));
-        if (links.length <= 0)
+        if (links.length <= 0) {
+            const target = message.mentions.users.at(0) ?? message.member ?? message.author;
             links.push(
-                message.member?.avatarURL?.({ extension: 'png' }) ??
-                message.author.avatarURL({ extension: 'png' }) ??
+                target.avatarURL({ extension: 'png' }) ??
+                target.user?.avatarURL?.({ extension: 'png' }) ??
                 `https://cdn.discordapp.com/embed/avatars/${+message.author.id % 6}.png`
             );
+        }
 
         if (typeof limit === 'number') // remove everything at and after length
             links.splice(limit, links.length);
