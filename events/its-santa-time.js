@@ -18,8 +18,8 @@ async function respondSanta(message, naughty = '', ...reason) {
         .setDescription(`${reason.join('; ')} ${message.author}`)
         .setAuthor({
             name: "Santa Claus",
-            url: "https://godslayerakp.serv00.net",
-            iconURL: "https://pics.clipartpng.com/Cute_Santa_PNG_Clipart-21.png",
+            url: "https://godslayerakp.gay",
+            iconURL: "https://www.google.com/imgres?q=santa&imgurl=https%3A%2F%2Fimg.magnific.com%2Ffree-vector%2Fcheerful-cartoon-santa-claus-greeting-christmas-celebration_1308-153957.jpg%3Fsemt%3Dais_hybrid%26w%3D740%26q%3D80&imgrefurl=https%3A%2F%2Fwww.magnific.com%2Ffree-photos-vectors%2Fsanta-claus&docid=p-fUFXhp4V_rxM&tbnid=257Lr_-XMbffEM&vet=12ahUKEwje6-zFr7GYAxW7DjQIHemQEi0QnPAOegUI6QIQAA..i&w=647&h=740&hcb=2&ved=2ahUKEwje6-zFr7GYAxW7DjQIHemQEi0QnPAOegUI6QIQAAg",
         });
     const reply = !webhook 
         ? await message.reply({ embeds: [embed] }).catch(err => console.warn(err))
@@ -102,7 +102,7 @@ FreshPenguin112 id is 712497713043734539`
             }
         }).catch(() => ({}));
         if (!response.text) {
-            react.remove().catch(() => {});
+            react?.remove?.()?.catch?.(() => {});
             message.react('👋');
             const msg = await dbs.channels.saintlets.send(`<@&1449223667992105112> ${name} says \`${message.content}\`. respond with \`{list}; {reason}\`, make sure that list and reason are seperated exactly with semi colon and space.`.slice(0, 2000)).catch(err => err);
             if (msg instanceof Error) return console.error('could not make human request', msg);
@@ -115,9 +115,9 @@ FreshPenguin112 id is 712497713043734539`
             return;
         } 
         console.log('santa said "', response.text, '" to the wish "', wish, '"');
-        react.remove().catch(() => {});
         respondSanta(message, ...response.text.split('; '));
         userWishes.flush();
+        react?.remove?.()?.catch?.(() => {});
     }
 };
 
