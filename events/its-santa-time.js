@@ -21,14 +21,13 @@ async function respondSanta(message, naughty = '', ...reason) {
     const embed = new EmbedBuilder()
         .setColor(color)
         .setTitle(`${message.author.username} is on the ${naughty} list!`)
-        .setDescription(
-            `> ${inlineCode(message.content.length > 100 ? message.content.slice(0, 100) + '...' : message.content)}\n${reason.join('; ')}`
-        )
+        .setDescription(reason.join('; '))
         .setAuthor({
             name: "Santa Claus",
             url: "https://godslayerakp.gay",
             iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
-        });
+        })
+        .setFooter({ text: message.url });
     const reply = !webhook 
         ? await message.reply({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err))
         : await webhook.send({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err));
