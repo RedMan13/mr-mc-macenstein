@@ -8,15 +8,17 @@ async function respondSanta(message, naughty = '', ...reason) {
     userWishes.get('history').push({ naughty, wish: message.content, reason: reason.join('; ') });
     if (userWishes.get('history').length > maxMemory)
     	userWishes.get('history').splice(0, userWishes.get('history').length - maxMemory);
+    userWishes.set('banned', userWishes.get('banned') || naughty.includes('banned'));
     userWishes.flush();
     message.react('📃');
     const webhook = await imports.client.fetchWebhook(messageChannel.get('webhookId'), messageChannel.get('webhookToken')).catch(err => console.warn(err));
 
     let color = "#ff4747";
-    if (naughty.toLowerCase().includes('nice')) color = "#37ff37";
-    else if (naughty.toLowerCase().includes('ultra naughty')) color = "#750000";
-    else if (naughty.toLowerCase().includes('naughty')) color = "#ff4747";
-    else if (naughty.toLowerCase().includes('neutral')) color = "#ffce47";
+    if (naughty.includes('nice')) color = "#37ff37";
+    else if (naughty.includes('ultra naughty')) color = "#750000";
+    else if (naughty.includes('naughty')) color = "#ff4747";
+    else if (naughty.includes('neutral')) color = "#ffce47";
+    else if (naughty.includes('banned')) color = '#000000';
     
     const embed = new EmbedBuilder()
         .setColor(color)
@@ -52,7 +54,7 @@ module.exports = {
             logsChannel.flush();
             const systemMessage = await dbs.channels.saintlets.messages.fetch(message.reference.messageId).catch(err => console.warn(err));
             const [naughty, reason] = message.content.split(/;\s*/i);
-            if (reason && !['naughty', 'nice', 'ultra naughty', 'neutral'].includes(naughty))
+            if (reason && !['naughty', 'nice', 'ultra naughty', 'neutral', 'banned'].includes(naughty))
                 return message.react('<:no:1164832595478069299>');
             const channel = await imports.client.channels.fetch(wish.channel).catch(err => console.warn(err));
             if (!channel) return console.error('the wishing channel is gone');
@@ -71,6 +73,7 @@ module.exports = {
         
         const react = await message.react('🧏‍♂️').catch(err => console.warn(err));
         if (!userWishes.has('history')) userWishes.set('history', []);
+        if (userWishes.get('banned')) return message.reply('You have been BANNED from santas mail service!');
         const name = message.author.username
         const wish = `the users name is ${name}, they said \`${message.content}\`. The current conversation history is as follows: ${userWishes.get('history').map(message => `\n${name}: ${message.wish}\nSanta: ${message.naughty}; ${message.reason}`).join('\n')}`;
         const response = {} ||  await imports.ai.models.generateContent({
