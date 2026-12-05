@@ -10,6 +10,6 @@ module.exports = {
     args: [],
     execute: async (message) => {
         const rating = rate(message.createdTimestamp);
-        message.reply(`i am \`\`\`json\n${JSON.stringify({ id: dbs.id, rating }, null, 4)}\`\`\``);
+        message.reply(`i am ${JSON.stringify({ id: dbs.id, rating })}`);
     },
 };

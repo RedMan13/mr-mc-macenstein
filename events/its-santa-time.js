@@ -1,5 +1,6 @@
 const { EmbedBuilder, inlineCode } = require('discord.js');
 
+const wishCues = ['i wish', 'i want', 'dear santa', 'santa'];
 const maxMemory = 10;
 async function respondSanta(message, naughty = '', ...reason) {
     const messageChannel = await dbs.database.channel(message.channel.id);
@@ -68,8 +69,7 @@ module.exports = {
         /** @type {import("discord.js").Guild} */
         const guild = message.guild ?? await imports.client.guilds.fetch(message.guildId).catch(err => console.warn(err));
         if (!guild) return;
-        if (!(message.content.toLowerCase().startsWith('i wish') || message.content.toLowerCase().startsWith('i want') || message.content.toLowerCase().startsWith('santa')))
-            return;
+        if (!wishCues.includes(message.content.toLowerCase())) return;
         
         const react = await message.react('🧏‍♂️').catch(err => console.warn(err));
         if (!userWishes.has('history')) userWishes.set('history', []);

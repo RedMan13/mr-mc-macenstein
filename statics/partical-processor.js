@@ -1,4 +1,4 @@
-const cl = require('opencl-raub');
+const cl = require('./cl-quickstart');
 const fs = require('fs');
 const path = require('path');
 
@@ -19,7 +19,7 @@ for (let i = 0; i < BUFFER_SIZE; i++) {
 }
 
 // Create buffer for arrayA and arrayB and copy host contents
-const bufferA = cl.createBuffer(context, cl.MEM_READ_ONLY, BYTE_SIZE);
+const bufferA = cl.createBuffer(context, cl.MEM_READ_ONLY, arrayA.byteLength);
 const bufferB = cl.createBuffer(context, cl.MEM_READ_ONLY, BYTE_SIZE);
 
 // Create buffer for arrayC to read results
