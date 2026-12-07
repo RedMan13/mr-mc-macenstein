@@ -19,7 +19,7 @@ async function respondSanta(message, naughty = '', ...reason) {
     else if (naughty.includes('ultra naughty')) color = "#750000";
     else if (naughty.includes('naughty')) color = "#ff4747";
     else if (naughty.includes('neutral')) color = "#ffce47";
-    else if (naughty.includes('banned')) color = '#000000';
+    else if (naughty.includes('banned')) color = '#010101';
     
     const embed = new EmbedBuilder()
         .setColor(color)
@@ -30,12 +30,32 @@ async function respondSanta(message, naughty = '', ...reason) {
             url: "https://godslayerakp.gay",
             iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
         })
-    const reply = !webhook 
+    let reply = !webhook 
         ? await message.reply({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err))
         : await webhook.send({ embeds: [embed], content: `${message.author}` }).catch(err => console.warn(err));
-    if (!reply) message.reply(`You are ${naughty} because ${reason.join('; ')}`.slice(0, 2000));
-    return;
+    if (!reply) reply = await message.reply(`You are ${naughty} because ${reason.join('; ')}`.slice(0, 2000));
+    return reply;
 }
+setInterval(async () => {
+    const logsChannel = await dbs.database.channel(dbs.config.channels.saintlets);
+    if (!logsChannel) return;
+    const wishes = logsChannel.get('wishes');
+    const responses = logsChannel.get('responses');
+    const now = Date.now();
+    let changed = false;
+    for (const linkMessage in wishes) {
+        if (wishes[linkMessage].stamp > now) continue;
+        delete wishes[linkMessage];
+        changed = true;
+    }
+    for (const linkMessage in responses) {
+        if (responses[linkMessage].stamp > now) continue;
+        delete responses[linkMessage];
+        changed = true;
+    }
+    if (changed) logsChannel.flush();
+}, 2000)
+
 module.exports = {
     name: 'messageCreate',
     once: false,
@@ -49,7 +69,8 @@ module.exports = {
         const logsChannel = await dbs.database.channel(dbs.config.channels.saintlets);
         const userWishes = await dbs.database.user(message.author.id);
         if (message.channel.id === dbs.config.channels.saintlets && logsChannel.get('wishes')?.[message.reference?.messageId] && message.member.roles.resolve('1449223667992105112')) {
-            // if (message.content.length < 70) return message.reply('STAY IN CHARACTER');
+            if (!logsChannel.has('responses')) logsChannel.set('responses', {});
+            const messageId = message.id;
             const wish = logsChannel.get('wishes')[message.reference.messageId];
             delete logsChannel.get('wishes')[message.reference.messageId];
             logsChannel.flush();
@@ -62,14 +83,23 @@ module.exports = {
             message = await channel.messages.fetch(wish.message).catch(err => console.warn(err));
             if (!message) return console.error('the wish message is gone');
             if (systemMessage) systemMessage.react('✅');
-            respondSanta(message, !reason ? 'neutral' : naughty.toLowerCase(), !reason ? naughty : reason);
+            const response = await respondSanta(message, !reason ? 'neutral' : naughty.toLowerCase(), !reason ? naughty : reason);
+            logsChannel.get('responses')[messageId] = {
+                message: response.id,
+                channel: response.channel.id,
+                wishMessage: message.id,
+                wishGuild: message.guild.id,
+                wishChannel: message.channel.id,
+                wishAuthor: message.author.id,
+                stamp: Date.now() + (24 * 60 * 60 * 1000)
+            };
             return;
         }
         if (!messageChannel.get('santaIsHere')) return;
         /** @type {import("discord.js").Guild} */
         const guild = message.guild ?? await imports.client.guilds.fetch(message.guildId).catch(err => console.warn(err));
         if (!guild) return;
-        if (!wishCues.includes(message.content.toLowerCase())) return;
+        if (!wishCues.some(cue => message.content.toLowerCase().startsWith(cue))) return;
         
         const react = await message.react('🧏‍♂️').catch(err => console.warn(err));
         if (!userWishes.has('history')) userWishes.set('history', []);
@@ -121,7 +151,8 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             if (!logsChannel.has('wishes')) logsChannel.set('wishes', {});
             logsChannel.get('wishes')[msg.id] = {
                 message: message.id,
-                channel: message.channel.id
+                channel: message.channel.id,
+                stamp: Date.now() + (24 * 60 * 60 * 1000)
             };
             logsChannel.flush();
             return;

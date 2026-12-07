@@ -25,7 +25,7 @@ const bufferB = cl.createBuffer(context, cl.MEM_READ_ONLY, BYTE_SIZE);
 // Create buffer for arrayC to read results
 const bufferC = cl.createBuffer(context, cl.MEM_WRITE_ONLY, BYTE_SIZE);
 
-const program = cl.createProgramWithSource(context, fs.readFileSync(path.resolve(__dirname, './partical-processor.cl'), 'utf8'));
+const program = cl.createProgramWithSource(context, fs.readFileSync(path.resolve(__dirname, '../workers/partical-processor.cl'), 'utf8'));
 cl.buildProgram(program);
 const kernel = cl.createKernel(program, 'simulate');
 

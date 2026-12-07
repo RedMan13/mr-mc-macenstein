@@ -1,6 +1,6 @@
 const DBus = require('dbus');
 const { Client } = require('@xhayper/discord-rpc');
-const MprisSpecs = require('./assets/mpris-specifications.json');
+const MprisSpecs = require('../assets/mpris-specifications.json');
 
 // small media player scrapper that then also intends to setup things like discord status
 const client = new Client({ clientId: '993334503290454030' });

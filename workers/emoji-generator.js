@@ -1,7 +1,7 @@
-const emojis = require('./emojis.json');
+const emojis = require('../emojis.json');
 const { Canvas, loadImage } = require('skia-canvas');
 const fs = require('fs');
-const { rgbToHsv } = require('./statics/color');
+const { rgbToHsv } = require('../statics/color');
 const path = require('path');
 
 const canvas = new Canvas(32, 32);

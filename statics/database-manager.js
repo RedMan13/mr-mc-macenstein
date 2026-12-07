@@ -14,11 +14,11 @@ let readyPromise = new Promise(resolve => resolveReady = resolve);
 const server = mongoose.createConnection(process.env.mongoLink);
 server.on('connected', () => {
     Database = MongoDatabase;
-    console.log('  Mongo ready!');
+    console.log('Mongo ready!');
     resolveReady();
 });
 function failAndRety() {
-    console.log('  Whoops!');
+    console.log('Whoops!');
     // dont try changing databases? not sure about that but if its already set to mongo then its most likely true that we will later get mongo back
     // Database = FileDatabase;
     setTimeout(() => server.openUri(process.env.mongoLink), 1000);

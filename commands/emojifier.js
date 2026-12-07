@@ -87,7 +87,7 @@ async function convert(id, message, file, pixels) {
         }
         for (let j = 0; j < cpus; j++) {
             progress[j] = 0;
-            const proc = child.fork(require.resolve('../statics/emojifier-thread.js'));
+            const proc = child.fork(require.resolve('../workers/emojifier-thread.js'));
             proc.once('spawn', () => proc.send([segments.slice(i, i += walk), pixels.map(p => [...p])]));
             proc.on('message', content => {
                 if ('status' in content) {

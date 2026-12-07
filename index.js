@@ -3,6 +3,7 @@ console.log('starting...')
 // require('./statics/uptimer');
 const { loadImage } = require('./statics/canvas');
 const sharp = require('sharp');
+const util = require('util');
 const { Client, GatewayIntentBits } = require('discord.js');
 const { GoogleGenAI } = require("@google/genai");
 const { exec } = require("child_process");
@@ -13,14 +14,17 @@ const process = require('process');
 const config = require('./statics/config.json');
 const embedBuilder = require('./statics/discord-embeds.js');
 const getBatteryInfo = require('./statics/analyze-battery.js');
+const { parseStack } = require('./statics/log-helper.js');
 
 process.send ??= () => {};
 
 const jsHandle = require.extensions['.js'];
 require.extensions['.js'] = (module, filename) => {
     if (!filename.includes('commands') && !filename.includes('events')) return jsHandle(module, filename);
-    const text = embedBuilder(fs.readFileSync(filename, 'utf8'));
+    const data = fs.readFileSync(filename, 'utf8');
+    const text = embedBuilder(data);
     try {
+        module.source = data;
         module._compile(text, filename);
     } catch (err) {
         console.error(err);
@@ -30,8 +34,34 @@ require.extensions['.js'] = (module, filename) => {
 
 process.on('uncaughtException', err => {
     if (err.code === 'ENOTFOUND') throw err;
-    console.warn(err)
+    if (!err.stack) console.error(err);
+    const stack = parseStack(err.stack);
+    const path = require.resolve(stack[0].url);
+    const sourceModule = require.cache[path]?.source ?? fs.readFileSync(path, 'utf8');
+    const lines = sourceModule.split('\n');
+    const reference = lines.slice(stack[0].origin[0] -3, stack[0].origin[0]);
+    const minIndent = Math.min(...reference.map(line => line.length - line.trimStart().length));
+    console.warn(`${stack[0].url}:${stack[0].origin[0]}:${stack[0].origin[1]} (${stack[0].name})
+${reference.map(line => line.slice(minIndent)).join('\n')}
+${' '.repeat(stack[0].origin[1] -1)}^ ${err.message}`);
 });
+
+const logColors = {
+    log: '\x1b[30m',
+    warn: '\x1b[30m\x1b[43mWARN\x1b[49m',
+    error: '\x1b[30m\x1b[41mERROR\x1b[49m',
+    debug: '\x1b[30m\x1b[44mERROR\x1b[49m',
+    info: '\x1b[30m\x1b[42mINFO\x1b[49m'
+}
+for (const met of ['log', 'warn', 'error', 'debug', 'info']) {
+    const old = console[met];
+    const banner = logColors[met];
+    console[met] = (...args) => {
+        const stack = parseStack(new Error().stack);
+        const str = util.formatWithOptions({ colors: true }, ...args);
+        old(`${banner} [${path.basename(stack[1].url)} @ ${new Date().toLocaleTimeString()}] \x1b[39m\x1b[49m${str}`);
+    }
+}
 
 if (fs.existsSync(path.resolve(__dirname, './node_modules/dbus/build')))
    process.send({ spawn: path.resolve(__dirname, './media-status.js'), name: 'media-status-manager', options: { restarts: true } });
