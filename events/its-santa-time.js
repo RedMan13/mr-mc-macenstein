@@ -6,14 +6,16 @@ async function respondSanta(message, naughty = '', ...reason) {
     const messageChannel = await dbs.database.channel(message.channel.id);
     const userWishes = await dbs.database.user(message.author.id);
     if (!userWishes.has('history')) userWishes.set('history', []);
-    userWishes.get('history').push({
-        naughty,
-        wish: message.content,
-        reason: reason.join('; '),
-        message: message.responseId
-    });
-    if (userWishes.get('history').length > maxMemory)
-    	userWishes.get('history').splice(0, userWishes.get('history').length - maxMemory);
+    if (naughty !== 'neutral') {
+        userWishes.get('history').push({
+            naughty,
+            wish: message.content,
+            reason: reason.join('; '),
+            message: message.responseId
+        });
+        if (userWishes.get('history').length > maxMemory)
+            userWishes.get('history').splice(0, userWishes.get('history').length - maxMemory);
+    }
     userWishes.set('banned', userWishes.get('banned') || naughty.includes('banned'));
     userWishes.flush();
     message.react('📃');
@@ -28,7 +30,7 @@ async function respondSanta(message, naughty = '', ...reason) {
     
     const embed = new EmbedBuilder()
         .setColor(color)
-        .setTitle(`${message.author.username} is on the ${naughty} list!`)
+        .setTitle(naughty === 'neutral' ? `reply to ${message.author.username}` : `${message.author.username} is on the ${naughty} list!`)
         .setDescription(`${reason.join('; ')}\n-# ${message.url}`)
         .setAuthor({
             name: "Santa Claus",
