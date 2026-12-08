@@ -6,7 +6,12 @@ async function respondSanta(message, naughty = '', ...reason) {
     const messageChannel = await dbs.database.channel(message.channel.id);
     const userWishes = await dbs.database.user(message.author.id);
     if (!userWishes.has('history')) userWishes.set('history', []);
-    userWishes.get('history').push({ naughty, wish: message.content, reason: reason.join('; ') });
+    userWishes.get('history').push({
+        naughty,
+        wish: message.content,
+        reason: reason.join('; '),
+        message: message.responseId
+    });
     if (userWishes.get('history').length > maxMemory)
     	userWishes.get('history').splice(0, userWishes.get('history').length - maxMemory);
     userWishes.set('banned', userWishes.get('banned') || naughty.includes('banned'));
@@ -81,6 +86,7 @@ module.exports = {
             const channel = await imports.client.channels.fetch(wish.channel).catch(err => console.warn(err));
             if (!channel) return console.error('the wishing channel is gone');
             message = await channel.messages.fetch(wish.message).catch(err => console.warn(err));
+            message.responseId = messageId
             if (!message) return console.error('the wish message is gone');
             if (systemMessage) systemMessage.react('✅');
             const response = await respondSanta(message, !reason ? 'neutral' : naughty.toLowerCase(), !reason ? naughty : reason);
@@ -145,7 +151,12 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             react?.remove?.()?.catch?.(() => {});
             message.react('👋');
             const msg = await dbs.channels.saintlets.send({
-                content: `<@&1449223667992105112> ${name} says \`${message.content}\`. respond with \`{list}; {reason}\`, make sure that list and reason are seperated exactly with semi colon and space.`.slice(0, 2000),
+                content: `<@&1449223667992105112> ${name} says \`${message.content}\`. They have been ${userWishes.get('history').map((msg, i, a) => i === (a.length -1) ? `**${msg.naughty}**` : msg.naughty).join(', ')}`.slice(0, 2000),
+                allowedMentions: {
+                    repliedUser: true,
+                    users: [],
+                    roles: []
+                }
             }).catch(err => err);
             if (msg instanceof Error) return console.error('could not make human request', msg);
             if (!logsChannel.has('wishes')) logsChannel.set('wishes', {});
