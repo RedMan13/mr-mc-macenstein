@@ -155,7 +155,7 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
                 allowedMentions: {
                     repliedUser: true,
                     users: [],
-                    roles: []
+                    roles: ['1449223667992105112']
                 }
             }).catch(err => err);
             if (msg instanceof Error) return console.error('could not make human request', msg);
