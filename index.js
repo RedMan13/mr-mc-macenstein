@@ -64,7 +64,7 @@ for (const met of ['log', 'warn', 'error', 'debug', 'info']) {
 }
 
 if (fs.existsSync(path.resolve(__dirname, './node_modules/dbus/build')))
-   process.send({ spawn: path.resolve(__dirname, './media-status.js'), name: 'media-status-manager', options: { restarts: true } });
+   process.send({ spawn: path.resolve(__dirname, './workers/media-status.js'), name: 'media-status-manager', options: { restarts: true } });
 
 globalThis.imports = {
     exec,
