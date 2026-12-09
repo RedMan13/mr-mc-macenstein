@@ -8,6 +8,7 @@ class FakeMessage {
         Object.assign(this, interaction);
         this.interaction = interaction;
         this.attachments = new Collection();
+        this.author = this.user;
         this._deleted = false;
     }
     async reply(...args) {
@@ -76,6 +77,7 @@ module.exports = {
         if (type === 'autocomplete') {
             const value = interaction.options.get('command').value;
             const completes = Object.keys(dbs.commands)
+                .filter(Boolean)
                 .filter(command => command.startsWith(value))
                 .filter(command => dbs.commands[command].category !== 'hidden')
                 .slice(0,25)
@@ -87,17 +89,17 @@ module.exports = {
         if ('aliasFor' in command) command = dbs.commands[command.aliasFor];
         if (!command?.enabled) return interaction.reply({ content: 'Command doesnt exist!!', ephumeral: true });
         await interaction.deferReply();
-        const msg = new FakeMessage(interaction);
-        const attachment = interaction.options.get('attachment');
-        if (attachment) msg.attachments.set(attachment.attachment.id, attachment.attachment);
-        msg.args = interaction.options.get('arguments')?.value ?? '';
-        msg.arguments = command.useCLI
-            ? imports.parseArgs(msg.args.split(' '), command.command.args)
-            : await imports.getAllArgs(msg, command.command.args);
         try {
-            command.command.execute(msg);
+            const msg = new FakeMessage(interaction);
+            const attachment = interaction.options.get('attachment');
+            if (attachment) msg.attachments.set(attachment.attachment.id, attachment.attachment);
+            msg.args = interaction.options.get('arguments')?.value ?? '';
+            msg.arguments = command.useCLI
+                ? imports.parseArgs(msg.args.split(' '), command.command.args)
+                : await imports.getAllArgs(msg, command.command.args);
+            await command.command.execute(msg);
         } catch (err) {
-            msg.reply('Owwieeee my head huurts :,((');
+            interaction.reply('Owwieeee my head huurts :,((');
         }
     }
 } 

@@ -87,9 +87,11 @@ module.exports = async (message, args, slash) => {
         case 'member':
             let member = argContent
             member = member.match(/(?:<@!?)?([0-9]+)>?/i);
-            member = member
-                ? await message.guild.members.fetch(member?.[1]).catch(err => console.warn(err))
-                : (await message.guild.members.search({ query: argContent, limit: 1 })).at(0);
+            member = message.inGuild() && message.guild
+                ? member
+                    ? await message.guild.members.fetch(member?.[1]).catch(err => console.warn(err))
+                    : (await message.guild.members.search({ query: argContent, limit: 1 })).at(0)
+                : await imports.client.users.fetch(member?.[1]).catch(err => console.warn(err));
             if (!member) return `The argument "${name}" has to be a real member`;
             result[name] = member;
             break;
