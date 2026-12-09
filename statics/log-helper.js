@@ -24,10 +24,10 @@ const _lastIndexNaN = (str, key, offset = Infinity) => {
 };
 
 /**
- * @param {string} stack
+ * @param {Error} err
  * @returns {StackTrace[]}
  */
-const parseStack = stack => stack.split('\n').slice(1)
+const parseStack = err => err.stack.slice(err.message.length).split('\n').slice(1)
     .map(line => {
         // we have no use for the human readable fluff
         line = line.slice(7);

@@ -1,3 +1,12 @@
+const { EmbedBuilder } = require('discord.js');
+
+const color = {
+    'naughty': "#ff4747",
+    'nice':  "#37ff37",
+    'ultra naughty': "#750000",
+    'neutral': "#ffce47",
+    'banned': '#010101'
+}
 /** @type {import('../index.js').CommandDefinition} */
 module.exports = {
     name: 'santa-history',
@@ -17,10 +26,14 @@ module.exports = {
      * @param {import('discord.js').Message} message
      */
     execute: async (message) => {
-        const target = message.arguments.user?.id ?? message.author.id;
-        const userWishes = await dbs.database.user(target);
-        message.reply(userWishes.get('history')
-            .map(msg => `> ${msg.wish}\n${msg.naughty}; ${msg.reason}`)
-            .join('\n'));
+        const target = message.arguments.user ?? message.author;
+        const userWishes = await dbs.database.user(target.id);
+        message.reply({
+            embeds: userWishes.get('history')
+                .map(msg => new EmbedBuilder()
+                    .setColor(color[msg.naughty])
+                    .setDescription(`> ${msg.wish}\n${msg.naughty}; ${msg.reason}`)
+                )
+        });
     },
 };

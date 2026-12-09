@@ -35,7 +35,7 @@ require.extensions['.js'] = (module, filename) => {
 process.on('uncaughtException', err => {
     if (err.code === 'ENOTFOUND') throw err;
     if (!err.stack) console.error(err);
-    const stack = parseStack(err.stack);
+    const stack = parseStack(err);
     const path = require.resolve(stack[0].url);
     const sourceModule = require.cache[path]?.source ?? fs.readFileSync(path, 'utf8');
     const lines = sourceModule.split('\n');
@@ -57,7 +57,7 @@ for (const met of ['log', 'warn', 'error', 'debug', 'info']) {
     const old = console[met];
     const banner = logColors[met];
     console[met] = (...args) => {
-        const stack = parseStack(new Error().stack);
+        const stack = parseStack(new Error());
         const str = util.formatWithOptions({ colors: true }, ...args);
         old(`${banner} [${path.basename(stack[1].url)} @ ${new Date().toLocaleTimeString()}] \x1b[39m\x1b[49m${str}`);
     }
