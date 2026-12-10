@@ -50,7 +50,7 @@ module.exports = {
                 })
                 return;
             }
-            const data = markov.chances[word];
+            const data = markov.chances[word][0];
             const chances = Object.entries(data.chars)
                 .sort((a,b) => b[1] - a[1])
                 .map(a => [a[0], (a[1] / data.total) * 100])
