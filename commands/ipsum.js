@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Markov = require('../statics/markovinator.js');
 const { EmbedBuilder } = require('discord.js');
-const markov = new Markov(null, '\n');
+const markov = new Markov(4, '\n');
 markov.feed(dbs.trainingData, '');
 dbs.onNewData['ipsum'] = data => markov.feed(data);
 
@@ -49,7 +49,7 @@ module.exports = {
             return;
         }
         message.reply({
-            content: markov.generate(message.arguments.char, 0).slice(0, 2000),
+            content: markov.generate(message.args, 0).slice(0, 2000),
             allowedMentions: {
                 parse: [],
                 roles: [],

@@ -47,11 +47,11 @@ ${' '.repeat(stack[0].origin[1] -1)}^ ${err.message}`);
 });
 
 const logColors = {
-    log: '\x1b[30m',
-    warn: '\x1b[30m\x1b[43mWARN\x1b[49m',
-    error: '\x1b[30m\x1b[41mERROR\x1b[49m',
-    debug: '\x1b[30m\x1b[44mERROR\x1b[49m',
-    info: '\x1b[30m\x1b[42mINFO\x1b[49m'
+    log: '\x1b[90m',
+    warn: '\x1b[30m\x1b[43mWARN\x1b[49m\x1b[90m',
+    error: '\x1b[30m\x1b[41mERROR\x1b[49m\x1b[90m',
+    debug: '\x1b[30m\x1b[44mERROR\x1b[49m\x1b[90m',
+    info: '\x1b[30m\x1b[42mINFO\x1b[49m\x1b[90m'
 }
 for (const met of ['log', 'warn', 'error', 'debug', 'info']) {
     const old = console[met];

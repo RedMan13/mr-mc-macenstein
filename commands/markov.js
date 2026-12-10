@@ -2,15 +2,15 @@ const fs = require('fs');
 const path = require('path');
 const Markov = require('../statics/markovinator.js');
 const { EmbedBuilder } = require('discord.js');
-const markov = new Markov(null, '\n');
+const markov = new Markov(4, '\n');
 // chunks are divided by one of
 // a new line (without removing the newline)
 // a none-spoken character followed by a spoken character (without removing either)
 // the following is `|(?<=[^a-z0-9 ])(?=[a-z0-9])|(?<=[^a-z0-9])(?= )` and was removed to make the bot more literate
 // a spoken character (including space) followed by a none-spoken character (without removing either)
 // a none-spoken character followed by a space (without removing either)
-markov.feed(dbs.trainingData, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])/gi);
-dbs.onNewData['markov'] = data => markov.feed(data);
+markov.feed(dbs.trainingData, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])/gi, '');
+dbs.onNewData['markov'] = data => markov.feed(data, markov.divider, '');
 
 /** @type {import('../index.js').CommandDefinition} */
 module.exports = {
@@ -33,7 +33,8 @@ module.exports = {
     execute: async (message) => {
         if (message.arguments.word === 'has-said') {
             let word = message.args.indexOf('has-said ') + 9;
-            word = markov.findWord(message.args.slice(word));
+            word = message.args.slice(word);
+            word = word && markov.findWord(word);
             if (!word) {
                 const chances = Object.entries(markov.chars)
                     .sort((a,b) => b[1] - a[1])
@@ -50,7 +51,7 @@ module.exports = {
                 return;
             }
             if (!markov.chances[word] || !word) return message.reply('Never said that!');
-            const data = markov.chances[word];
+            const data = markov.chances[word][0];
             const chances = Object.entries(data.chars)
                 .sort((a,b) => b[1] - a[1])
                 .map(a => [a[0], (a[1] / data.total) * 100])
@@ -70,7 +71,7 @@ module.exports = {
             return;
         }
         message.reply({
-            content: markov.generate(message.arguments.word, 3, '').slice(0, 2000),
+            content: markov.generate(message.args, 3, '').slice(0, 2000),
             allowedMentions: {
                 parse: [],
                 roles: [],
