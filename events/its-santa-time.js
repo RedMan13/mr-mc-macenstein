@@ -79,7 +79,6 @@ module.exports = {
             if (!logsChannel.has('responses')) logsChannel.set('responses', {});
             const messageId = message.id;
             const wish = logsChannel.get('wishes')[message.reference.messageId];
-            delete logsChannel.get('wishes')[message.reference.messageId];
             logsChannel.flush();
             const systemMessage = await dbs.channels.saintlets.messages.fetch(message.reference.messageId).catch(err => console.warn(err));
             const [naughty, reason] = message.content.split(/;\s*/i);
@@ -101,6 +100,7 @@ module.exports = {
                 wishAuthor: message.author.id,
                 stamp: Date.now() + (24 * 60 * 60 * 1000)
             };
+            delete logsChannel.get('wishes')[message.reference.messageId];
             return;
         }
         if (!messageChannel.get('santaIsHere')) return;
