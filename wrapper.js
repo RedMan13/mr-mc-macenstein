@@ -68,7 +68,7 @@ const spawnProc = (name, spawn, args, options) => { args ??= [];
             if (stdout.includes('Already up to date.')) return sister.send({ noChanges: true });
             const lines = stdout.split(/\r?\n\r?/g);
             const errors = lines.filter(line => line.startsWith('error:'));
-            if (err || stdout.includes('error:')) return sister.send({ couldntMerge: err || stderr || errors });
+            if (err || stdout.includes('error:')) return sister.send({ couldntMerge: err.message || stderr || errors });
             const idx = lines.findIndex(line => /files? changed/.test(line));
             const length = parseInt(lines[idx].split(' ')[1]);
             const files = lines.slice(idx - length, idx)
