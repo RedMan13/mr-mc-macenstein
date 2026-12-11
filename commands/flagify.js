@@ -52,7 +52,7 @@ module.exports = {
         // load attached image, if any, and extract meta from it like the primary color
         let imageDraw = () => {}
         if (message.attachments.size >= 1 || message.reference) {
-            const toTransform = await imports.loadTargetImages(message);;
+            const toTransform = await imports.loadTargetImages(message);
             if (!toTransform) return rootMsg.edit('The image is in an unsupported format (supports png,jpeg,svg,webp,gif,avif,pdf ONLY)');
 
             const scale = Math.min(innerFlagWidth / toTransform.width, innerFlagHeight / toTransform.height);

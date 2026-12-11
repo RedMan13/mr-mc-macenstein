@@ -75,7 +75,7 @@ module.exports = {
         const messageChannel = await dbs.database.channel(message.channel.id);
         const logsChannel = await dbs.database.channel(dbs.config.channels.saintlets);
         const userWishes = await dbs.database.user(message.author.id);
-        if (message.channel.id === dbs.config.channels.saintlets && logsChannel.get('wishes')?.[message.reference?.messageId] && message.member.roles.resolve('1449223667992105112')) {
+        if (message.channel.id === dbs.config.channels.saintlets && logsChannel.get('wishes')?.[message.reference?.messageId]) {
             if (!logsChannel.has('responses')) logsChannel.set('responses', {});
             const messageId = message.id;
             const wish = logsChannel.get('wishes')[message.reference.messageId];
