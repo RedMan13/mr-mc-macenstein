@@ -11,7 +11,7 @@ const text = fs.readFileSync(path.resolve(__dirname, '../assets/gsa.txt'), 'utf8
 // the following is `|(?<=[^a-z0-9 ])(?=[a-z0-9])|(?<=[^a-z0-9])(?= )` and was removed to make the bot more literate
 // a spoken character (including space) followed by a none-spoken character (without removing either)
 // a none-spoken character followed by a space (without removing either)
-markov.feed(text, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])/gi, ''); 
+markov.feed(text, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])|(?<=[^ a-z0-9])/gi, ''); 
 
 /** @type {import('../index.js').CommandDefinition} */
 module.exports = {

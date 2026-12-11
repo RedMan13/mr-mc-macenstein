@@ -9,7 +9,7 @@ const markov = new Markov(4, '\n');
 // the following is `|(?<=[^a-z0-9 ])(?=[a-z0-9])|(?<=[^a-z0-9])(?= )` and was removed to make the bot more literate
 // a spoken character (including space) followed by a none-spoken character (without removing either)
 // a none-spoken character followed by a space (without removing either)
-markov.feed(dbs.trainingData, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])/gi, '');
+markov.feed(dbs.trainingData, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])|(?<=[^ a-z0-9])/gi, '');
 dbs.onNewData['markov'] = data => markov.feed(data, markov.divider, '');
 
 /** @type {import('../index.js').CommandDefinition} */
