@@ -1,5 +1,7 @@
 const util = require('util');
 const AsyncFunction = Object.getPrototypeOf(async function() {}).constructor;
+const child = require('child_process');
+const fs = require('fs/promises');
 
 /** @type {import('../index.js').CommandDefinition} */
 module.exports = {
@@ -20,11 +22,28 @@ module.exports = {
      * @param {import('discord.js').Message} message
      */
     execute: async (message) => {
+        if (message.arguments.code.startsWith('```')) message.arguments.code = message.arguments.code.replace(/^```js|```$/gi, '');
         if (message.author.id !== dbs.config.users.owner) {
-            message.reply(`you are not authorized to use this`);
+            const dir = await fs.mkdtempDisposable('workspace');
+            const proc = child.exec(`node --permission -e '${message.arguments.code.replaceAll('\'', '\'\\\'\'')}'`, { cwd: dir.path });
+
+            let output = '';
+            proc.stdout.on('data', chunk => output += chunk);
+            proc.stderr.on('data', chunk => output += chunk);
+
+            function finish() {
+                clearTimeout(timeout);
+                proc.kill('SIGABRT');
+                dir.remove();
+                output = output.replaceAll('```', '`\\`\\`');
+                output = output.replaceAll(imports.client.token, imports.client._censoredToken);
+                if (output.length > 1989) output = output.slice(0, 1985) + '...';
+                message.reply('```ansi\n' + output + '```');
+            }
+            const timeout = setTimeout(finish, 60000);
+            proc.on('exit', finish);
             return;
         }
-        if (message.arguments.code.startsWith('```')) message.arguments.code = message.arguments.code.replace(/^```js|```$/gi, '');
         let output;
         try {
             const res = await new AsyncFunction('message', 'require', message.arguments.code)(message, require);
