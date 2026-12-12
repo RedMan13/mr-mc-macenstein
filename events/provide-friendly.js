@@ -6,7 +6,7 @@ module.exports = {
      * @param {import('discord.js').Message} message
      */
     execute: async (message) => {
-        if (message.mentions.has(imports.client.user.id)) return message.reply('Hello!');
+        if (message.content.includes(imports.client.user)) return message.reply('Hello!');
         // this needs manually adjusted to whatever the command prefix is
         if (!message.content.startsWith('mc')) return;
         if (message.content[2] === ';') return;
