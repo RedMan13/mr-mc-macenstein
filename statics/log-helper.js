@@ -69,8 +69,7 @@ const parseStack = err => err.stack.slice(err.message.length).split('\n').slice(
             evalType,
             origin
         };
-    })
-    .filter(stack => !stack.url.startsWith('node:internal'));
+    });
 
 const stringifyStack = stack => stack
     .map(stack => stack.evalType

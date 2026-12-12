@@ -35,7 +35,11 @@ require.extensions['.js'] = (module, filename) => {
 process.on('uncaughtException', err => {
     if (err.code === 'ENOTFOUND') throw err;
     if (!err.stack) console.error(err);
-    const stack = parseStack(err);
+    const parsed = parseStack(err);
+    const missingCore = parsed.filter(stack => !stack.url.startsWith('node:internal'));
+    const missingNode = missingCore.filter(stack => !stack.url.includes('node_modules'));
+    const stack = missingNode.length ? missingNode : missingCore.length ? missingCore : parsed;
+
     const path = require.resolve(stack[0].url);
     const sourceModule = require.cache[path]?.source ?? fs.readFileSync(path, 'utf8');
     const lines = sourceModule.split('\n');
