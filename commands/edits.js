@@ -274,7 +274,6 @@ module.exports = {
             }
             frame++;
 
-            canvas.toFile(`./test/${i}.png`);
             promises.push(canvas.toBuffer());
         }
         const generated = await Promise.all(promises);

@@ -8,7 +8,24 @@ module.exports = {
         if (message.content.startsWith(dbs.commandConfig.prefix)) {
             const args = message.content.split(' ');
             let command = args.shift().slice(dbs.config.commands.prefix.length);
-            if (!dbs.commands[command]) return message.react('<:no:1164832595478069299>');
+            if (!dbs.commands[command]) {
+                message.react('<:no:1164832595478069299>');
+                if (!dbs.major) return;
+                const searched = Object.keys(dbs.commands)
+                    .map(command => [
+                        command,
+                        command
+                            .split('')
+                            .filter(char => command.includes(char))
+                            .length
+                    ])
+                    .map(sortable => [sortable[0], Math.abs(sortable[1] - command.length)])
+                    .filter(command => command[1])
+                    .sort((a,b) => b[1] - a[1])
+                    .map(sortable => sortable[0]);
+                message.reply(`\`${command}\` not found! Did you maybe mean \`${searched[0]}\` or \`${searched[1]}\`?`);
+                return;
+            }
             if ('aliasFor' in dbs.commands[command])
                 command = dbs.commands[command].aliasFor;
             if (!dbs.commands[command].enabled && dbs.commands[command].work !== 'all') return;
