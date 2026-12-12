@@ -14,7 +14,7 @@ module.exports = {
      * @param {import('discord.js').Message} message
      */
     execute: async (message) => {
-        const data = await fs.readFile(path.resolve(__dirname, '../assets/dde-fursona.png'));
+        const data = await fs.readFile(path.resolve(__dirname, '../assets/dde-fursona.jpg'));
         message.reply({
             content: 'See! proof of furry:',
             files: [
