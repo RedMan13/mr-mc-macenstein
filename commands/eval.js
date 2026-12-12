@@ -23,7 +23,7 @@ module.exports = {
      */
     execute: async (message) => {
         if (message.arguments.code.startsWith('```')) message.arguments.code = message.arguments.code.replace(/^```js|```$/gi, '');
-        if (true || message.author.id !== dbs.config.users.owner) {
+        if (message.author.id !== dbs.config.users.owner) {
             const dir = await fs.mkdtempDisposable('workspace');
             const proc = child.exec(`node --max-semi-space-size=1024 --max-old-space-size=512 --permission -e '${message.arguments.code.replaceAll('\'', '\'\\\'\'')}'`, { cwd: dir.path, env: {} });
 
