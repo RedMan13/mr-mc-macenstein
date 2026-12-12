@@ -38,7 +38,7 @@ module.exports = {
                 output = output.replaceAll('```', '`\\`\\`');
                 output = output.replaceAll(imports.client.token, imports.client._censoredToken);
                 if (output.length > 1989) output = output.slice(0, 1985) + '...';
-                message.reply('```ansi\n' + output + '```');
+                message.reply(output ? '```ansi\n' + output + '```' : 'no output');
             }
             const timeout = setTimeout(finish, 60000);
             proc.on('exit', finish);
