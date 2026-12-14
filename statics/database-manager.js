@@ -147,6 +147,7 @@ let Database = MongoDatabase;
 class DatabaseManager {
     /** @type {{ [key: string]: RootDatabase }} */
     static databases = {};
+    static model = KeyWords;
     static user(id, immediate) {
         const dir = `user/${id}.json`;
         if (!(dir in this.databases)) this.databases[dir] = new Database(dir);

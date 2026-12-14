@@ -12,17 +12,14 @@ module.exports = {
                 message.react('<:no:1164832595478069299>');
                 if (!dbs.major) return;
                 const searched = Object.keys(dbs.commands)
-                    .map(command => [
-                        command,
-                        command
+                    .map(name => ({
+                        command: name,
+                        rank: name
                             .split('')
-                            .filter(char => command.includes(char))
-                            .length
-                    ])
-                    .map(sortable => [sortable[0], Math.abs(sortable[1] - command.length)])
-                    .filter(command => command[1])
-                    .sort((a,b) => b[1] - a[1])
-                    .map(sortable => sortable[0]);
+                            .reduce((c,v,i) => c + (v === command[i]), 0)
+                    }))
+                    .sort((a,b) => b.rank - a.rank)
+                    .map(sortable => sortable.command);
                 message.reply(`\`${command}\` not found! Did you maybe mean \`${searched[0]}\` or \`${searched[1]}\`?`);
                 return;
             }
