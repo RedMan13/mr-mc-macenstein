@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Markov = require('../statics/markovinator.js');
 const { EmbedBuilder } = require('discord.js');
-const markov = new Markov(4, '\n');
+const markov = new Markov(2, '\n');
 markov.feed(dbs.trainingData, '');
 dbs.onNewData['ipsum'] = data => markov.feed(data);
 

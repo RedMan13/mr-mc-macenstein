@@ -58,7 +58,7 @@ module.exports = {
 
         const lastChunk = message.arguments.search.split(delimiter).at(-1).trim()
         console.log('Looking up `', message.arguments.search, '`');
-        const searches = await JSDOM.fromURL(`https://www.bing.com/search?q=${encodeURI(message.arguments.search)}`);
+        const searches = await JSDOM.fromURL(`https://www.bing.com/search?q=${encodeURIComponent(message.arguments.search)}`);
         const page = await browser.newPage();
         await page.setViewport({ width: 480, height: 360, deviceScaleFactor: 1 });
         await page.goto(searches.window.document.querySelector('h2 a').href);
@@ -67,7 +67,7 @@ module.exports = {
             const parsed = new JSDOM(await page.content());
             await page.close();
 
-            const markov = new Markov(null, '\n');
+            const markov = new Markov(6, '\n');
             if (message.guild) {
                 markov.censorRules = (await message.guild.autoModerationRules.fetch().catch(() => []))
                     .map(autorule => [
@@ -87,7 +87,7 @@ module.exports = {
                     text += ' ' + child.textContent;
                 });
             })
-            markov.feed(text, delimiter);
+            markov.feed(text, delimiter, '');
 
             message.reply({
                 content: markov.generate(lastChunk, 3, '').slice(0, 2000),

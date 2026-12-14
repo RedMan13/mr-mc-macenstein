@@ -99,7 +99,8 @@ module.exports = {
                 : await imports.getAllArgs(msg, command.command.args);
             await command.command.execute(msg);
         } catch (err) {
-            interaction.reply('Owwieeee my head huurts :,((');
+            interaction.reply('Owwieeee my head huurts :,((').catch(() => {});
+            interaction.editReply('Owwieeee my head huurts :,((').catch(() => {});
         }
     }
 } 
