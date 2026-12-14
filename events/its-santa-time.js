@@ -1,4 +1,4 @@
-const { EmbedBuilder, inlineCode } = require('discord.js');
+const { EmbedBuilder } = require('discord.js');
 
 const wishCues = ['i wish', 'i want', 'dear santa', 'santa'];
 const maxMemory = 10;
