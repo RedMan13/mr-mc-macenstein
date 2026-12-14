@@ -100,7 +100,7 @@ module.exports = {
                 wishAuthor: message.author.id,
                 stamp: Date.now() + (24 * 60 * 60 * 1000)
             };
-            delete logsChannel.get('wishes')[message.reference.messageId];
+            delete logsChannel.get('wishes')[message.id];
             return;
         }
         if (!messageChannel.get('santaIsHere')) return;
