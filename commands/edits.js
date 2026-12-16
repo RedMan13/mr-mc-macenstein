@@ -4,7 +4,7 @@ const path = require('path');
 const { AttachmentBuilder } = require('discord.js');
 const { quad, expo, cubic, quint, sine, bounce, elastic } = require('../statics/tweens.js');
 
-const near = 10;
+const near = 100;
 const frameRate = 30;
 const vineWidth = 800;
 const vineHeight = 450;
@@ -59,7 +59,7 @@ const edits = {
         description: 'Remove the image and replace it with the image',
         frameCount: 10,
         generate(stage, image, ctx) {
-
+            
         }
     },
     'flip': {
@@ -72,30 +72,37 @@ const edits = {
     },
     'turn style': {
         description: 'Slap that image onto a cube and spin it around like a turn style of birthday cards',
-        frameCount: 100,
+        frameCount: 10,
         generate(stage, image, ctx) {
-            const matrix = new DOMMatrix()
-                .rotate(0, 180 * stage);
+            const near = -image.width / 2;
             const points = [
-                matrix.transformPoint(new DOMPoint(-image.width / 2,-image.height / 2,0,1)),
-                matrix.transformPoint(new DOMPoint( image.width / 2,-image.height / 2,0,1)),
-                matrix.transformPoint(new DOMPoint( image.width / 2, image.height / 2,0,1)),
-                matrix.transformPoint(new DOMPoint(-image.width / 2, image.height / 2,0,1))
+                new DOMPoint(-image.width / 2,-image.height / 2, -image.width / 2, 1),
+                new DOMPoint( image.width / 2,-image.height / 2, -image.width / 2, 1),
+                new DOMPoint( image.width / 2, image.height / 2, -image.width / 2, 1),
+                new DOMPoint(-image.width / 2, image.height / 2, -image.width / 2, 1)
             ];
 
-            ctx.setTransform(
-                ctx.createProjection(
-                    points.flatMap(point => {
-                        const scale = Math.max(near / (point.z + 100), 1);
-                        return [
-                            ((image.width / 2) + (point.x * scale)) || 0,
-                            ((image.height / 2) + (point.y * scale)) || 0
-                        ];
-                    })
-                )
-            );
-            ctx.drawImage(image, 0,0);
-            
+            let side = stage < .5 ? 1 : 0;
+            while (side < 2 && side >= 0) {
+                try {
+                    const matrix = new DOMMatrix()
+                        .translate(0, 0, near + (image.width / 2))
+                        .rotate(0, (90 * stage) - (side * 90));
+                    const vertices = points
+                        .map(point => matrix.transformPoint(point))
+                        .flatMap(point => {
+                            const scale = near / point.z;
+                            return [
+                                ((image.width / 2) + (point.x * scale)) || 0,
+                                ((image.height / 2) + (point.y * scale)) || 0
+                            ];
+                        });
+                
+                    ctx.setTransform(ctx.createProjection(vertices));
+                    ctx.drawImage(image, 0,0);
+                } catch (err) {}
+                stage < .5 ? side-- : side++;
+            }
         }
     },
     'news letter': {
@@ -160,20 +167,23 @@ const edits = {
     },
     'column flip': {
         description: 'Flip every column of the image seperately',
-        frameCount: 10,
+        frameCount: 100,
         generate(stage, image, ctx) {
-            ctx.translate(0,ctx.canvas.height / 2);
-            
             for (let i = 0; i < 8; i++) {
-                ctx.save();
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.clearRect(0,0, ctx.canvas.width, ctx.canvas.height);
-                ctx.fillStyle = 'white';
-                ctx.fillRect(i * (image.width / 8), -image.height / 2, image.width / 8, image.height);
-                ctx.scale(1, Math.min((stage * 8) - (i / 8), 1));
-                ctx.globalCompositeOperation = 'source-in';
-                ctx.drawImage(image, 0, -image.height / 2);
-                ctx.restore();
+                ctx.resetTransform();
+                ctx.translate(0, ctx.canvas.height / 2)
+                ctx.scale(1, Math.max(Math.min(((stage * 3) - (i / 8)) -1, 1), -1));
+                ctx.drawImage(
+                    image,
+                    i * (image.width / 8),
+                    0,
+                    image.width / 8,
+                    image.height,
+                    i * (image.width / 8),
+                    -image.height / 2,
+                    image.width / 8,
+                    image.height
+                );
             }
         }
     },

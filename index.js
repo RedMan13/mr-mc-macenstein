@@ -45,9 +45,9 @@ process.on('uncaughtException', err => {
     const lines = sourceModule.split('\n');
     const reference = lines.slice(stack[0].origin[0] -3, stack[0].origin[0]);
     const minIndent = Math.min(...reference.map(line => line.length - line.trimStart().length));
-    console.warn(`${stack[0].url}:${stack[0].origin[0]}:${stack[0].origin[1]} (${stack[0].name})
+    console.error(`${stack[0].url}:${stack[0].origin[0]}:${stack[0].origin[1]} (${stack[0].name})
 ${reference.map(line => line.slice(minIndent)).join('\n')}
-${' '.repeat(stack[0].origin[1] -1)}^ ${err.message}`);
+${' '.repeat(stack[0].origin[1] - minIndent -1 )}^ ${err.message}`);
 });
 
 const logColors = {
@@ -221,6 +221,7 @@ function loadCommand(file, enabled = false) {
             command.aliases.forEach(name => dbs.commands[name] = { aliasFor: command.name })
         return command.name;
     } catch (err) {
+        if (!dbs.commandFailures) return null;
         dbs.commandFailures[path.relative(__dirname, file)] = err.message.split('\n')[0];
         return null
     }
