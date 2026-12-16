@@ -269,7 +269,7 @@ function makeJSON(token, pure) {
             ? `{
                 "type": 9,
                 "components": ${children.slice(0, split +1)}],
-                "accessory": [${children.slice(split +3)}
+                "accessory": ${children.slice(split +3, -1)}
             }`
             : `(() => {
                 const components = ${children};

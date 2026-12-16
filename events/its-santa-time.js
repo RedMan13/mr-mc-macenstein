@@ -33,7 +33,7 @@ async function respondSanta(message, naughty = '', ...reason) {
         .setTitle(naughty === 'neutral' ? `reply to ${message.author.username}` : `${message.author.username} is on the ${naughty} list!`)
         .setDescription(`${reason.join('; ')}\n-# ${message.url}`)
         .setAuthor({
-            name: "Santa Claus",
+            name: "Kylo Claus",
             url: "https://godslayerakp.gay",
             iconURL: "https://cdn.discordapp.com/attachments/1551733469208383489/1577180381546020966/santa.jpeg?ex=6b0f9f31&is=6b0e4db1&hm=cce1712c365ed716c7a11895c6a8ec531ba5b608fb0ede6acaf216856a550dfa&",
         })
@@ -63,6 +63,7 @@ setInterval(async () => {
     if (changed) logsChannel.flush();
 }, 2000)
 
+let lastUser = null;
 module.exports = {
     name: 'messageCreate',
     once: false,
@@ -149,6 +150,49 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
 567307285324496897.`
             }
         }).catch(() => ({}));
+
+        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 129600000) <= 1) {
+            const webhook = await imports.client.fetchWebhook(messageChannel.get('webhookId'), messageChannel.get('webhookToken')).catch(err => console.warn(err));
+            webhook.send({
+                flags: 'IsComponentsV2',
+                components: [
+                    {
+                        "type": 17,
+                        "components": [
+                            {
+                                "type": 9,
+                                "components": [
+                                    {
+                                        "type": 10,
+                                        "content": "# The Christmas Token Has Been Won!"
+                                    },
+                                    {
+                                        "type": 10,
+                                        "content": `${message.author} Has won the Christmas Token!!`
+                                    },
+                                    {
+                                        "type": 10,
+                                        "content": "<@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770>"
+                                    }
+                                ],
+                                "accessory": {
+                                    "type": 11,
+                                    "media": {
+                                        "url": "https://cdn.discordapp.com/attachments/1567756300333355008/1582866205599867081/christmas-token.png?ex=6b244e87&is=6b22fd07&hm=b7e70294a3d302c9257a38c5722144c9092a4bf53a127170746fc97e3506a7ed&"
+                                    },
+                                    "description": null,
+                                    "spoiler": false
+                                }
+                            }
+                        ],
+                        "accent_color": 3669815,
+                        "spoiler": false
+                    }
+                ]
+            }).then(() => messageChannel.set('token-won', true));
+        }
+        lastUser = message.author.id;
+
         if (!response.text) {
             react?.remove?.()?.catch?.(() => {});
             message.react('👋');
