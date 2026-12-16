@@ -74,7 +74,7 @@ const edits = {
         description: 'Slap that image onto a cube and spin it around like a turn style of birthday cards',
         frameCount: 10,
         generate(stage, image, ctx) {
-            const near = -image.width / 2;
+            const near = image.width / 2;
             const points = [
                 new DOMPoint(-image.width / 2,-image.height / 2, -image.width / 2, 1),
                 new DOMPoint( image.width / 2,-image.height / 2, -image.width / 2, 1),
@@ -155,7 +155,43 @@ const edits = {
         description: 'Drop a cube of the image',
         frameCount: 10,
         generate(stage, image, ctx) {
-            
+            const near = image.width / 2;
+            const points = [
+                new DOMPoint(-image.width / 2,-image.height / 2, -image.width / 2, 1),
+                new DOMPoint( image.width / 2,-image.height / 2, -image.width / 2, 1),
+                new DOMPoint( image.width / 2, image.height / 2, -image.width / 2, 1),
+                new DOMPoint(-image.width / 2, image.height / 2, -image.width / 2, 1)
+            ];
+            const sides = [
+                [0,90],
+                [0,-90],
+                [90,0],
+                [180,0],
+                [-90,0],
+                [0,0],
+            ]
+
+            let side = stage < .5 ? sides.length -1 : 0;
+            while (side < sides.length && side >= 0) {
+                try {
+                    const matrix = new DOMMatrix()
+                        .translate(0, 0, near + (image.width / 2))
+                        .rotate(0, (90 * stage) - sides[side][0], sides[side][1]);
+                    const vertices = points
+                        .map(point => matrix.transformPoint(point))
+                        .flatMap(point => {
+                            const scale = near / point.z;
+                            return [
+                                ((image.width / 2) + (point.x * scale)) || 0,
+                                ((image.height / 2) + (point.y * scale)) || 0
+                            ];
+                        });
+                
+                    ctx.setTransform(ctx.createProjection(vertices));
+                    ctx.drawImage(image, 0,0);
+                } catch (err) {}
+                stage < .5 ? side-- : side++;
+            }
         }
     },
     'shatter': {
