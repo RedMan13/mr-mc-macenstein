@@ -151,7 +151,7 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             }
         }).catch(() => ({}));
 
-        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 129600000) <= 1) {
+        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 129600) <= 1) {
             const webhook = await imports.client.fetchWebhook(messageChannel.get('webhookId'), messageChannel.get('webhookToken')).catch(err => console.warn(err));
             webhook.send({
                 flags: 'IsComponentsV2',
