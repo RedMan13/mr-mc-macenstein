@@ -95,7 +95,7 @@ class FileDatabase extends RootDatabase {
         const isReal = await fs.access(this._path, fs.constants.W_OK | fs.constants.R_OK | fs.constants.F_OK).then(() => true).catch(() => false);
         if (isReal) console.log(`Reading database ${this._name}`);
         const data = await fs.readFile(this._path, 'utf8').catch(() => '{}');
-        this._data = Object.assign(JSON.parse(data), this._data);
+        if (data) this._data = Object.assign(JSON.parse(data), this._data);
         this.wasEmpty = Object.keys(this._data).length <= 0;
         super._setupSaving();
     }

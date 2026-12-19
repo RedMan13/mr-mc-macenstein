@@ -17,8 +17,8 @@ markov.feed(text, /(?<=\n)|(?<=[a-z0-9])(?=[^a-z0-9])|(?<=[^ a-z0-9])/gi, '');
 module.exports = {
     name: 'gas',
     category: 'markov',
-    sDesc: 'Markov chain of myself!',
-    lDesc: 'Uses the messages i have sent to create new messages that i have never sent.',
+    sDesc: 'Markov chain of gsa!',
+    lDesc: 'Uses the messages godslayerakp has sent to create new messages that i have never sent.',
     work: 'any',
     args: [
         {

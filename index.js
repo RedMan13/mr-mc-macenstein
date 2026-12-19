@@ -39,22 +39,23 @@ process.on('uncaughtException', err => {
     const missingCore = parsed.filter(stack => !stack.url.startsWith('node:internal'));
     const missingNode = missingCore.filter(stack => !stack.url.includes('node_modules'));
     const stack = missingNode.length ? missingNode : missingCore.length ? missingCore : parsed;
-
-    const path = require.resolve(stack[0].url);
-    const sourceModule = require.cache[path]?.source ?? fs.readFileSync(path, 'utf8');
-    const lines = sourceModule.split('\n');
-    const reference = lines.slice(stack[0].origin[0] -3, stack[0].origin[0]);
-    const minIndent = Math.min(...reference.map(line => line.length - line.trimStart().length));
-    console.error(`${stack[0].url}:${stack[0].origin[0]}:${stack[0].origin[1]} (${stack[0].name})
+    try {
+        const path = require.resolve(stack[0].url);
+        const sourceModule = require.cache[path]?.source ?? fs.readFileSync(path, 'utf8');
+        const lines = sourceModule.split('\n');
+        const reference = lines.slice(stack[0].origin[0] -3, stack[0].origin[0]);
+        const minIndent = Math.min(...reference.map(line => line.length - line.trimStart().length));
+        console.error(`${stack[0].url}:${stack[0].origin[0]}:${stack[0].origin[1]} (${stack[0].name})
 ${reference.map(line => line.slice(minIndent)).join('\n')}
 ${' '.repeat(stack[0].origin[1] - minIndent -1 )}^ ${err.message}`);
+    } catch (_) { console.error(err) }
 });
 
 const logColors = {
     log: '\x1b[90m',
     warn: '\x1b[30m\x1b[43mWARN\x1b[49m\x1b[90m',
     error: '\x1b[30m\x1b[41mERROR\x1b[49m\x1b[90m',
-    debug: '\x1b[30m\x1b[44mERROR\x1b[49m\x1b[90m',
+    debug: '\x1b[30m\x1b[44mDEBUG\x1b[49m\x1b[90m',
     info: '\x1b[30m\x1b[42mINFO\x1b[49m\x1b[90m'
 }
 for (const met of ['log', 'warn', 'error', 'debug', 'info']) {

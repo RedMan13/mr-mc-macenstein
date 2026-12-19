@@ -83,7 +83,7 @@ class Markov {
             const chance = this.chances[chunks[ref]][i];
             const valueChars = ref +1 < chunks.length
                 ? Object.entries(chance.chars)
-                    .filter(ent => ent[0].startsWith(chunks.slice(ref +1).join(divider)))
+                    .filter(ent => ent[0].startsWith(chunks.slice(ref).join(divider)))
                 : Object.entries(chance.chars)
             const total = valueChars.reduce((c,v) => c + v[1], 0);
             const pick = Math.random() * total;
