@@ -310,7 +310,7 @@ async function checkBattery() {
         `Plug in ${dbs.alias} right now,`,
         `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`
     ];
-    if (Math.round(info.percentage / 10) !== batteryWarnings) {
+    if (Math.floor(info.percentage / 10) !== batteryWarnings) {
         batteryWarnings = Math.round(info.percentage / 10);
         dbs.channels.console.send(`<@${dbs.config.users.owner}> ${warningMessages[batteryWarnings]} ${info.isDying ? 'dying' : 'charging'} <t:${info.diesAt}:R>`);
     }
