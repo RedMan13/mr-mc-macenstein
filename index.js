@@ -285,18 +285,6 @@ for (const file of eventFiles) { // add events via files
 /* login */
 imports.client.login(process.env.token);
 
-const warningMessages = [
-    `${dbs.alias} has finished charging!`,
-    `This is close enough for ${dbs.alias},`,
-    `${dbs.alias} is nearly there,`,
-    `When is ${dbs.alias} finished?`,
-    `${dbs.alias} is somwhere over the rainbow...`,
-    `${dbs.alias} is traveling,`,
-    `${dbs.alias} has started juicing...`,
-    `Plug in ${dbs.alias} please,`,
-    `Plug in ${dbs.alias} right now,`,
-    `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`
-]
 let batteryWarnings = 0;
 let wasPluggedIn = false;
 async function checkBattery() {
@@ -310,6 +298,18 @@ async function checkBattery() {
         dbs.channels.console.send(`<@${dbs.config.users.owner}> Plugged in ${dbs.alias}, charged <t:${info.diesAt}:R>`);
     wasPluggedIn = info.charging;
 
+    const warningMessages = [
+        `${dbs.alias} has finished charging!`,
+        `This is close enough for ${dbs.alias},`,
+        `${dbs.alias} is nearly there,`,
+        `When is ${dbs.alias} finished?`,
+        `${dbs.alias} is somwhere over the rainbow...`,
+        `${dbs.alias} is traveling,`,
+        `${dbs.alias} has started juicing...`,
+        `Plug in ${dbs.alias} please,`,
+        `Plug in ${dbs.alias} right now,`,
+        `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`
+    ];
     if (Math.round(info.percentage / 10) !== batteryWarnings) {
         batteryWarnings = Math.round(info.percentage / 10);
         dbs.channels.console.send(`<@${dbs.config.users.owner}> ${warningMessages[batteryWarnings]} ${info.isDying ? 'dying' : 'charging'} <t:${info.diesAt}:R>`);
