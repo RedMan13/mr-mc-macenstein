@@ -299,16 +299,17 @@ async function checkBattery() {
     wasPluggedIn = info.charging;
 
     const warningMessages = [
-        `${dbs.alias} has finished charging!`,
-        `This is close enough for ${dbs.alias},`,
-        `${dbs.alias} is nearly there,`,
-        `When is ${dbs.alias} finished?`,
-        `${dbs.alias} is somwhere over the rainbow...`,
-        `${dbs.alias} is traveling,`,
-        `${dbs.alias} has started juicing...`,
-        `Plug in ${dbs.alias} please,`,
+        `...`
+        `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`,
         `Plug in ${dbs.alias} right now,`,
-        `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`
+        `Plug in ${dbs.alias} please,`,
+        `${dbs.alias} has started juicing...`,
+        `${dbs.alias} is traveling,`,
+        `${dbs.alias} is somwhere over the rainbow...`,
+        `When is ${dbs.alias} finished?`,
+        `${dbs.alias} is nearly there,`,
+        `This is close enough for ${dbs.alias},`,
+        `${dbs.alias} has finished charging!`
     ];
     if (Math.floor(info.percentage / 10) !== batteryWarnings) {
         batteryWarnings = Math.floor(info.percentage / 10);
