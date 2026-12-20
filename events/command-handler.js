@@ -34,7 +34,8 @@ module.exports = {
                     const usesBlacklist = !settings.has('blacklist-channels') || settings.get('blacklist-channels');
                     const list = settings.get('channels-list');
                     // xor my beloved
-                    if (usesBlacklist === list.includes(message.channel.id)) return;
+                    if (usesBlacklist === list.includes(message.channel.id))
+                        return message.reply('Please use this command elsewhere!');
                 }
                 if (settings.get('disable-commands')) return;
 
@@ -44,7 +45,8 @@ module.exports = {
                     const usesBlacklist = !settings.has(`${command}-blacklist-channels`) || settings.get(`${command}-blacklist-channels`);
                     const list = settings.get(`${command}-channels-list`);
                     // xor my beloved
-                    if (usesBlacklist === list.includes(message.channel.id)) return;
+                    if (usesBlacklist === list.includes(message.channel.id))
+                        return message.reply('Please use this command elsewhere!');
                 }
             }
 
