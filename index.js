@@ -299,7 +299,7 @@ async function checkBattery() {
     wasPluggedIn = info.charging;
 
     const warningMessages = [
-        `...`
+        `...`,
         `Plug me the FUCK in you utter BAFOON. ${dbs.alias}`,
         `Plug in ${dbs.alias} right now,`,
         `Plug in ${dbs.alias} please,`,
@@ -311,9 +311,10 @@ async function checkBattery() {
         `This is close enough for ${dbs.alias},`,
         `${dbs.alias} has finished charging!`
     ];
-    if (Math.floor(info.percentage / 10) !== batteryWarnings) {
-        batteryWarnings = Math.floor(info.percentage / 10);
-        dbs.channels.console.send(`<@${dbs.config.users.owner}> ${warningMessages[batteryWarnings]} ${info.isDying ? 'dying' : 'charging'} <t:${info.diesAt}:R>`);
+    const newWarning = Math.floor(info.percentage / 10);
+    if (newWarning !== batteryWarnings) {
+        batteryWarnings = newWarning;
+        dbs.channels.console.send(`<@${dbs.config.users.owner}> ${warningMessages[newWarning]} ${info.isDying ? 'dying' : 'charging'} <t:${info.diesAt}:R>`);
     }
 
     setTimeout(checkBattery, 500);
