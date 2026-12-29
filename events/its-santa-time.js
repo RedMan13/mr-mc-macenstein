@@ -151,7 +151,7 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             }
         }).catch(() => ({}));
 
-        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 1296) <= 1) {
+        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 648) <= 1) {
             message.reply({
                 flags: 'IsComponentsV2',
                 components: [
