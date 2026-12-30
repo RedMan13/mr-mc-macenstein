@@ -63,7 +63,6 @@ setInterval(async () => {
     if (changed) logsChannel.flush();
 }, 2000)
 
-let lastUser = null;
 module.exports = {
     name: 'messageCreate',
     once: false,
@@ -151,7 +150,7 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             }
         }).catch(() => ({}));
 
-        if (!messageChannel.get('token-won') && lastUser !== message.author.id && (Math.random() * 300) <= 1) {
+        if (!messageChannel.get('token-won') && (Math.random() * 300) <= 1) {
             message.reply({
                 flags: 'IsComponentsV2',
                 components: [
@@ -190,7 +189,6 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
                 ]
             }).then(() => messageChannel.set('token-won', true));
         }
-        lastUser = message.author.id;
 
         if (!response.text) {
             react?.remove?.()?.catch?.(() => {});
