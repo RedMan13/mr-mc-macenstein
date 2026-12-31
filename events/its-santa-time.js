@@ -150,45 +150,46 @@ numbers inside those mentions are the id of the user. JeremyGamer13's id is
             }
         }).catch(() => ({}));
 
-        if (!messageChannel.get('token-won') && (Math.random() * 300) <= 1) {
-            message.reply({
-                flags: 'IsComponentsV2',
-                components: [
-                    {
-                        "type": 17,
-                        "components": [
-                            {
-                                "type": 9,
-                                "components": [
-                                    {
-                                        "type": 10,
-                                        "content": "# The Christmas Token Has Been Won!"
-                                    },
-                                    {
-                                        "type": 10,
-                                        "content": `${message.author} Has won the Christmas Token!!`
-                                    },
-                                    {
-                                        "type": 10,
-                                        "content": "<@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770>"
-                                    }
-                                ],
-                                "accessory": {
-                                    "type": 11,
-                                    "media": {
-                                        "url": "https://cdn.discordapp.com/attachments/1567756300333355008/1582866205599867081/christmas-token.png?ex=6b244e87&is=6b22fd07&hm=b7e70294a3d302c9257a38c5722144c9092a4bf53a127170746fc97e3506a7ed&"
-                                    },
-                                    "description": null,
-                                    "spoiler": false
-                                }
-                            }
-                        ],
-                        "accent_color": 3669815,
-                        "spoiler": false
-                    }
-                ]
-            }).then(() => messageChannel.set('token-won', true));
-        }
+        // const roll = Math.random() * 300;
+        // if (!messageChannel.get('token-won') && roll <= 1) {
+        //     message.reply({
+        //         flags: 'IsComponentsV2',
+        //         components: [
+        //             {
+        //                 "type": 17,
+        //                 "components": [
+        //                     {
+        //                         "type": 9,
+        //                         "components": [
+        //                             {
+        //                                 "type": 10,
+        //                                 "content": "# The Christmas Token Has Been Won!"
+        //                             },
+        //                             {
+        //                                 "type": 10,
+        //                                 "content": `${message.author} Has won the Christmas Token!!`
+        //                             },
+        //                             {
+        //                                 "type": 10,
+        //                                 "content": "<@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770> <@715193626430406770>"
+        //                             }
+        //                         ],
+        //                         "accessory": {
+        //                             "type": 11,
+        //                             "media": {
+        //                                 "url": "https://cdn.discordapp.com/attachments/1567756300333355008/1582866205599867081/christmas-token.png?ex=6b244e87&is=6b22fd07&hm=b7e70294a3d302c9257a38c5722144c9092a4bf53a127170746fc97e3506a7ed&"
+        //                             },
+        //                             "description": null,
+        //                             "spoiler": false
+        //                         }
+        //                     }
+        //                 ],
+        //                 "accent_color": 3669815,
+        //                 "spoiler": false
+        //             }
+        //         ]
+        //     }).then(() => messageChannel.set('token-won', true));
+        // }
 
         if (!response.text) {
             react?.remove?.()?.catch?.(() => {});
